@@ -7,13 +7,14 @@ Deux pages statiques autonomes (HTML, CSS et JS dans un seul fichier, sans build
 | `index.html` | **Planet Jumping** : expérience spatiale immersive. Préchargement vidéo vers Mars, portail en canvas avec faux 3D qui suit la souris, voyages Mars → Terre → Vénus. Le bouton « Menu » mène à BoosterVerse. |
 | `booster.html` | **BoosterVerse** : prototype jouable du jeu de cartes à collectionner (100 000 créatures générées en SVG, ouverture de boosters, raretés, collection, booster gratuit toutes les heures). Il reprend la même base visuelle que Planet Jumping. |
 | `kalapa.html` | **KALAPA Coconut Kaya** : page de vente plein écran pilotée par le défilement, pour une marque artisanale de confiture de coco (kaya). Quatre états : vidéo héros scrubbée (noix de coco qui s'ouvre, kaya versé dans le pot), pot 3D dont le couvercle tombe avec annotations manuscrites, carrousel 3D des six parfums, puis vidéo « story » avec texte éditorial. Transitions en dissolution de pixels. |
+| `ciao.html` | **Ciao Kombucha (concept non officiel)** : même moteur de défilement que KALAPA, appliqué à un kombucha en canette. Héros avec canette 3D qui tourne au défilement, ouverture de la canette (« pschitt »), orbite avec annotations, carrousel des six parfums, puis page « histoire ». Canettes, étiquettes et fruits sont dessinés dans la page (three.js + SVG), aucune image de la marque n'est utilisée. |
 | `docs/BOOSTERVERSE.md` | Description complète du projet BoosterVerse : concept, raretés, boucle de jeu, feuille de route, modèle économique, risques. |
 
 ## Lancer en local
 
 ```bash
 python3 -m http.server 8000
-# puis ouvrir http://localhost:8000/, http://localhost:8000/booster.html ou http://localhost:8000/kalapa.html
+# puis ouvrir http://localhost:8000/, http://localhost:8000/booster.html, http://localhost:8000/kalapa.html ou http://localhost:8000/ciao.html
 ```
 
 Les vidéos, l'image et le logo sont chargés depuis le CDN CloudFront indiqué dans le cahier des charges.
@@ -31,3 +32,10 @@ Les vidéos, l'image et le logo sont chargés depuis le CDN CloudFront indiqué 
 - Vidéo héros : un Web Worker télécharge les clips 60 i/s par plages, les décode avec WebCodecs et met chaque image en cache en JPEG. Si le décodage échoue, la page bascule sur les clips 25 i/s.
 - Le site doit être servi en HTTPS ou depuis `localhost` (WebCodecs n'existe que dans un contexte sécurisé).
 - `KALAPA.state()` dans la console donne l'état courant ; `KALAPA.jump(n)` saute à l'état `n` (0 = fin du héros, 9 = story).
+
+## Notes Ciao Kombucha
+
+- Maquette non officielle, non affiliée à la marque : la mention figure dans le menu, sur la canette et en bas de la page « histoire », et la page est en `noindex`.
+- Faits repris de sources publiques (presse, Open Food Facts) : six parfums, canette de 33 cl, brassé en Espagne, non pasteurisé, à garder au frais. Les descriptions de parfums sont des textes d'ambiance, sans allégation santé.
+- Les boutons (panier, points de vente, menu) affichent seulement un message « maquette ».
+- `CIAO.state()` et `CIAO.jump(n)` dans la console, comme pour KALAPA.
