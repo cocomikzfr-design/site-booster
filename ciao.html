@@ -34,6 +34,10 @@ canvas.layer{width:100%;height:100%;display:block}
 #orbitBack{inset:auto;overflow:visible}
 .fr{position:absolute;left:0;top:0;will-change:transform}
 .fr svg,.ch svg,.cloud svg{display:block;width:100%;height:100%;overflow:visible}
+.fr svg,.ch svg{filter:drop-shadow(0 8px 10px rgba(0,0,0,.2))}
+.cloud svg{filter:blur(1.2px)}
+#grassBack svg{filter:blur(1.1px)}
+#shadow i{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(closest-side,rgba(18,44,12,.55),rgba(18,44,12,0))}
 .logo path{fill-rule:evenodd}
 
 .title{font-family:var(--sans);font-weight:800;text-transform:uppercase;letter-spacing:.16em;padding-left:.16em;line-height:1}
@@ -110,7 +114,7 @@ html.m #storyText .sp{max-width:none}
 #toast{inset:auto 0 calc(84 * var(--u)) 0;display:flex;justify-content:center;opacity:0;transform:translateY(10px);transition:opacity .25s,transform .25s}
 #toast span{background:var(--ink);color:var(--cream);font-weight:600;font-size:13px;padding:10px 16px;border-radius:999px}
 #toast.on{opacity:1;transform:none}
-html.lineup #nav,html.lineup #heroMeta,html.lineup #hint,html.lineup #fruitsFront,html.lineup #fruitsBack,html.lineup #bubbles{visibility:hidden!important}
+html.lineup #nav,html.lineup #shadow,html.lineup #heroMeta,html.lineup #hint,html.lineup #fruitsFront,html.lineup #fruitsBack,html.lineup #bubbles{visibility:hidden!important}
 </style>
 </head>
 <body>
@@ -121,6 +125,7 @@ html.lineup #nav,html.lineup #heroMeta,html.lineup #hint,html.lineup #fruitsFron
   <div id="heroWord" class="layer" aria-hidden="true"></div>
   <div id="fruitsBack" class="layer"></div>
   <div id="grassBack" class="layer grass"></div>
+  <div id="shadow" class="layer"><i></i></div>
   <canvas id="bubbles" class="layer"></canvas>
   <canvas id="dissA" class="layer"></canvas>
   <div id="glow" class="layer"></div>
@@ -221,20 +226,42 @@ function sector(cx, cy, r0, r1, a0, a1) {
 const leaf = (x, y, len, w, rot, c1, c2) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + rot + ')"><path d="M0 0C' + w + ' ' + -len * 0.25 + ' ' + w + ' ' + -len * 0.75 + ' 0 ' + -len + 'C' + -w + ' ' + -len * 0.75 + ' ' + -w + ' ' + -len * 0.25 + ' 0 0Z" fill="' + c1 + '"/><path d="M0 0C' + w + ' ' + -len * 0.25 + ' ' + w + ' ' + -len * 0.75 + ' 0 ' + -len + 'Z" fill="' + c2 + '"/><path d="M0 -4V' + (-len + 6) + '" stroke="rgba(0,0,0,.22)" stroke-width="2" stroke-linecap="round"/></g>';
 const seeds = (seed, n, cx, cy, rx, ry, fill, rot) => { const r = rng(seed); let s = ''; for (let i = 0; i < n; i++) { const a = r() * Math.PI * 2, d = Math.sqrt(r()); const x = cx + Math.cos(a) * rx * d, y = cy + Math.sin(a) * ry * d; s += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="2.6" ry="1.6" transform="rotate(' + Math.round(rot === undefined ? r() * 180 : rot) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')" fill="' + fill + '"/>'; } return s; };
 const FRUIT = {
-  slice: () => SV('<circle cx="100" cy="100" r="96" fill="#F2BE12"/><circle cx="100" cy="100" r="85" fill="#FFF4CF"/>' +
-    [...Array(9)].map((_, i) => '<path d="' + sector(100, 100, 12, 74, i * 40 + 5, i * 40 + 35) + '" fill="#FFD93D" stroke="#FFD93D" stroke-width="6" stroke-linejoin="round"/>').join('') +
-    '<path d="M44 60A68 68 0 0 1 80 34" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".7"/>'),
+  slice: () => {
+    let segs = '', ves = '';
+    for (let i = 0; i < 9; i++) {
+      segs += '<path d="' + sector(100, 100, 11, 74, i * 40 + 4.5, i * 40 + 35.5) + '" fill="url(#gSs)" stroke="#FFF6D2" stroke-width="3.5" stroke-linejoin="round"/>';
+      const r = rng(100 + i);
+      for (let k = 0; k < 7; k++) { const rr = 20 + r() * 50, a = ((i * 40 + 9 + r() * 22) * Math.PI) / 180, x = (100 + Math.cos(a) * rr).toFixed(1), y = (100 + Math.sin(a) * rr).toFixed(1); ves += '<ellipse cx="' + x + '" cy="' + y + '" rx="2" ry="5.5" transform="rotate(' + ((a * 180) / Math.PI + 90).toFixed(0) + ' ' + x + ' ' + y + ')" fill="#fff" opacity=".4"/>'; }
+    }
+    return SV('<defs><radialGradient id="gSr" cx="100" cy="100" r="96" gradientUnits="userSpaceOnUse"><stop offset=".88" stop-color="#FFE45C"/><stop offset=".94" stop-color="#F5C10E"/><stop offset="1" stop-color="#D89405"/></radialGradient>' +
+      '<radialGradient id="gSp" cx="100" cy="100" r="87" gradientUnits="userSpaceOnUse"><stop offset=".8" stop-color="#FFFDF0"/><stop offset="1" stop-color="#FFF0BA"/></radialGradient>' +
+      '<radialGradient id="gSs" cx="100" cy="100" r="76" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFF7C2"/><stop offset=".55" stop-color="#FFE352"/><stop offset="1" stop-color="#FFC91C"/></radialGradient></defs>' +
+      '<circle cx="100" cy="100" r="96" fill="url(#gSr)"/><circle cx="100" cy="100" r="86" fill="url(#gSp)"/>' + segs + ves +
+      '<circle cx="100" cy="100" r="9" fill="#FFFBE8"/><path d="M40 62A70 70 0 0 1 78 32" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".75"/><circle cx="58" cy="56" r="4" fill="#fff" opacity=".85"/>');
+  },
   lemon: () => SV('<defs><radialGradient id="gLe" cx=".36" cy=".32" r=".78"><stop offset="0" stop-color="#FFF8B4"/><stop offset=".5" stop-color="#FBD92E"/><stop offset="1" stop-color="#DDA00A"/></radialGradient></defs>' +
     '<g transform="rotate(-24 100 100)"><path d="M22 92C10 94 4 98 4 100C4 102 10 106 22 108Z" fill="#DDA00A"/><path d="M178 92C190 94 196 98 196 100C196 102 190 106 178 108Z" fill="#DDA00A"/>' +
     '<ellipse cx="100" cy="100" rx="80" ry="62" fill="url(#gLe)"/><ellipse cx="76" cy="72" rx="30" ry="9" fill="#fff" opacity=".45" transform="rotate(-10 76 72)"/>' +
     seeds(3, 60, 100, 100, 70, 52, 'rgba(160,110,0,.12)', 0) + '</g>' + leaf(150, 40, 60, 20, 40, '#3DAA5C', '#2F8F4C')),
-  mint: () => SV(leaf(100, 196, 190, 74, 0, '#35B675', '#2BA066') + '<path d="M100 186V18" stroke="#1E7F4E" stroke-width="5" stroke-linecap="round"/>' +
-    [50, 82, 114, 146].map((y) => '<path d="M100 ' + (y + 18) + 'L136 ' + y + 'M100 ' + (y + 18) + 'L64 ' + y + '" stroke="#1E7F4E" stroke-width="4" stroke-linecap="round"/>').join('')),
+  mint: () => {
+    const side = (dir) => { const pts = []; for (let k = 0; k <= 26; k++) { const t = k / 26, w = 70 * Math.pow(Math.sin(Math.PI * t), 0.75) * (1 - 0.25 * t) + (k % 2 && k < 25 ? 4 : 0); pts.push((100 + dir * w).toFixed(1) + ' ' + (194 - 186 * t).toFixed(1)); } return pts; };
+    const d = 'M' + side(1).join('L') + 'L' + side(-1).reverse().join('L') + 'Z';
+    let veins = '<path d="M100 196C100 140 101 80 100 12" stroke="#C9F2D6" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".8"/>';
+    for (let k = 1; k < 7; k++) { const y = 186 - k * 24, w = 50 * (1 - k * 0.08); veins += '<path d="M100 ' + (y + 8) + 'Q126 ' + y + ' ' + (100 + w).toFixed(1) + ' ' + (y - 18) + 'M100 ' + (y + 8) + 'Q74 ' + y + ' ' + (100 - w).toFixed(1) + ' ' + (y - 18) + '" stroke="#BDEBCB" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".7"/>'; }
+    return SV('<defs><linearGradient id="gMi" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1E7A45"/><stop offset=".5" stop-color="#34B26C"/><stop offset="1" stop-color="#7EDCA3"/></linearGradient>' +
+      '<linearGradient id="gMi2" x1="0" y1="0" x2="1" y2="0"><stop offset=".5" stop-color="#0B3D22" stop-opacity="0"/><stop offset="1" stop-color="#0B3D22" stop-opacity=".3"/></linearGradient></defs>' +
+      '<path d="' + d + '" fill="url(#gMi)"/><path d="' + d + '" fill="url(#gMi2)"/>' + veins + '<path d="M68 72Q78 50 96 40" stroke="#fff" stroke-width="3" opacity=".35" fill="none" stroke-linecap="round"/>');
+  },
   mintSprig: () => SV('<path d="M100 198C98 150 102 100 96 40" stroke="#2C7A45" stroke-width="6" fill="none" stroke-linecap="round"/>' +
     leaf(98, 120, 80, 30, -55, '#43C07C', '#36A86A') + leaf(100, 110, 84, 32, 50, '#3BB574', '#2E9C60') + leaf(97, 70, 70, 26, -40, '#55CC8A', '#43B676') +
     leaf(98, 62, 72, 27, 38, '#4CC583', '#3AAE6E') + leaf(96, 40, 56, 22, 0, '#62D494', '#4FC080') + leaf(101, 160, 74, 28, 62, '#36A86A', '#2A8F58')),
-  ice: () => SV('<rect x="24" y="24" width="152" height="152" rx="36" fill="#E4F5FF" fill-opacity=".92" stroke="#BFE3F7" stroke-width="6"/>' +
-    '<rect x="48" y="48" width="104" height="104" rx="24" fill="#fff" fill-opacity=".45"/><path d="M56 68Q60 52 78 50" stroke="#fff" stroke-width="10" stroke-linecap="round" fill="none"/>'),
+  ice: () => SV('<defs><linearGradient id="gIc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset=".45" stop-color="#DDF2FF" stop-opacity=".72"/><stop offset="1" stop-color="#A6D4F0" stop-opacity=".9"/></linearGradient>' +
+    '<linearGradient id="gIc2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".55"/></linearGradient></defs>' +
+    '<path d="M30 46Q30 26 50 24L150 20Q174 20 176 44L180 148Q180 176 152 178L48 180Q24 180 22 154Z" fill="url(#gIc)" stroke="#E8F7FF" stroke-width="3"/>' +
+    '<path d="M48 52L148 46L152 150L52 156Z" fill="url(#gIc2)" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>' +
+    '<path d="M70 90L96 104L88 128M120 70L112 96L134 112" stroke="#fff" stroke-opacity=".75" stroke-width="2" fill="none"/>' +
+    '<circle cx="128" cy="138" r="3" fill="#fff" opacity=".85"/><circle cx="74" cy="132" r="2" fill="#fff" opacity=".85"/><circle cx="108" cy="80" r="2.5" fill="#fff" opacity=".75"/>' +
+    '<path d="M40 40Q44 30 62 30" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"/>'),
   dragon: () => { let sc = ''; const r = rng(17); for (let i = 0; i < 14; i++) { const a = -2.4 + (i / 13) * 4.8, x = 100 + Math.sin(a) * 58 * (0.6 + r() * 0.4), y = 118 - Math.cos(a) * 64 * (0.6 + r() * 0.4); sc += '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + ((a * 180) / Math.PI).toFixed(0) + ')"><path d="M0 8C-10 -4 -6 -22 4 -34C8 -20 10 -6 0 8Z" fill="#F45FA6"/><path d="M4 -34C2 -28 2 -24 3 -20C6 -24 7 -29 4 -34Z" fill="#8BCB4F"/></g>'; }
     return SV('<defs><radialGradient id="gDr" cx=".38" cy=".36" r=".75"><stop offset="0" stop-color="#FF9BCB"/><stop offset=".55" stop-color="#F03A90"/><stop offset="1" stop-color="#A80F57"/></radialGradient></defs>' +
       '<ellipse cx="100" cy="116" rx="70" ry="76" fill="url(#gDr)"/>' + sc + '<path d="M100 44C92 26 96 12 104 4C108 18 110 30 100 44Z" fill="#8BCB4F"/><ellipse cx="78" cy="90" rx="18" ry="8" fill="#fff" opacity=".3" transform="rotate(-30 78 90)"/>'); },
@@ -256,7 +283,7 @@ const FRUIT = {
     seeds(29, 42, 100, 100, 62, 62, '#2A1A10') + '<path d="M40 60A80 80 0 0 1 80 26" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".35"/>'),
   watermelon: () => SV('<path d="M8 70A92 92 0 0 0 192 70Z" fill="#2E8B4E"/><path d="M18 70A82 82 0 0 0 182 70Z" fill="#E9F7D8"/><path d="M26 70A74 74 0 0 0 174 70Z" fill="#F0485A"/>' +
     seeds(41, 22, 100, 100, 54, 30, '#2A1A10') + '<path d="M8 70H192" stroke="#2E8B4E" stroke-width="2"/>'),
-  cloud: () => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 120"><g fill="#fff"><ellipse cx="150" cy="80" rx="130" ry="34"/><circle cx="105" cy="62" r="42"/><circle cx="165" cy="48" r="50"/><circle cx="218" cy="70" r="34"/></g></svg>'
+  cloud: () => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 130"><defs><radialGradient id="gCl" cx=".42" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".65" stop-color="#F7FBFF"/><stop offset="1" stop-color="#D3E4F4"/></radialGradient></defs><g fill="url(#gCl)"><ellipse cx="150" cy="88" rx="132" ry="34"/><circle cx="102" cy="66" r="44"/><circle cx="164" cy="52" r="52"/><circle cx="222" cy="74" r="36"/><circle cx="62" cy="84" r="28"/></g><ellipse cx="150" cy="110" rx="118" ry="12" fill="#C6DAEC" opacity=".55"/></svg>'
 };
 
 // ===================================================================== flavours (order of the range; the last two are the new ones)
@@ -275,7 +302,7 @@ const NF = FLAV.length, LAST = 3 + NF - 1, END = LAST + 1;
 // ===================================================================== DOM + style cache
 const el = {
   bg: $('#bg'), story: $('#story'), disc: $('#disc'), storyFruits: $$('#story .sf'), clouds: $$('#clouds .cloud'), cloudsL: $('#clouds'),
-  heroWord: $('#heroWord'), grassBack: $('#grassBack'), grassFront: $('#grassFront'), fruitsBack: $('#fruitsBack'), fruitsFront: $('#fruitsFront'), pschitt: $('#pschitt'),
+  heroWord: $('#heroWord'), grassBack: $('#grassBack'), shadow: $('#shadow'), shadowI: $('#shadow i'), grassFront: $('#grassFront'), fruitsBack: $('#fruitsBack'), fruitsFront: $('#fruitsFront'), pschitt: $('#pschitt'),
   bubbles: $('#bubbles'), dissA: $('#dissA'), glow: $('#glow'), ring: $('#orbitBack'), ringC: $('#orbitBack circle'), gl: $('#gl'),
   orbit: $('#orbit'), ot: $('#orbit .ot'), oTitle: $('#orbit .t'), oSub: $('#orbit .s'), callouts: $$('#orbit .co'),
   chunksL: $('#chunks'), chunks: $$('#chunks .ch'), dissB: $('#dissB'),
@@ -311,9 +338,10 @@ const heroLogo = $('#heroWord svg'), heroGlyphs = $$('#heroWord path');
 el.clouds.forEach((c) => { c.innerHTML = FRUIT.cloud(); });
 function grassSVG(seed, n, hMin, hMax, colours, daisies) {
   const r = rng(seed);
-  let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 200" preserveAspectRatio="xMidYMax slice"><rect x="0" y="' + (200 - hMin * 0.6) + '" width="1440" height="' + hMin + '" fill="' + colours[0] + '"/>';
+  const grad = colours.map((c, i) => '<linearGradient id="gg' + seed + '_' + i + '" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#24501A"/><stop offset=".45" stop-color="' + c + '"/><stop offset="1" stop-color="' + mixHex(c, '#E4F7A8', 0.4) + '"/></linearGradient>').join('');
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 200" preserveAspectRatio="xMidYMax slice"><defs>' + grad + '</defs><rect x="0" y="' + (200 - hMin * 0.6) + '" width="1440" height="' + hMin + '" fill="#2C5E20"/>';
   for (let i = 0; i < n; i++) {
-    const x = r() * 1440, w = 7 + r() * 9, h = hMin + r() * (hMax - hMin), lean = (r() - 0.5) * 46, c = colours[Math.floor(r() * colours.length)];
+    const x = r() * 1440, w = 7 + r() * 9, h = hMin + r() * (hMax - hMin), lean = (r() - 0.5) * 46, c = 'url(#gg' + seed + '_' + Math.floor(r() * colours.length) + ')';
     s += '<path d="M' + (x - w / 2).toFixed(1) + ' 200Q' + (x + lean * 0.2).toFixed(1) + ' ' + (200 - h * 0.55).toFixed(1) + ' ' + (x + lean).toFixed(1) + ' ' + (200 - h).toFixed(1) + 'Q' + (x + lean * 0.35 + w * 0.3).toFixed(1) + ' ' + (200 - h * 0.5).toFixed(1) + ' ' + (x + w / 2).toFixed(1) + ' 200Z" fill="' + c + '"/>';
   }
   for (let i = 0; i < daisies; i++) {
@@ -431,7 +459,7 @@ $('#next').addEventListener('click', () => arrowStep(1));
 // ===================================================================== poses (px, centre of the bottle, h = bottle height with its cap)
 function heroPose(p) {
   const e = easeOutCubic(p), io = easeInOutCubic(p), H = mobile ? 380 * uM : 530 * U;
-  return { x: VW / 2, y: lerp(mobile ? 0.64 : 0.67, mobile ? 0.58 : 0.615, e) * VH, h: H * lerp(0.92, 1, e), rz: lerp(14, 0, io), rx: 0.12, z: 0 };
+  return { x: VW / 2, y: lerp(mobile ? 0.67 : 0.67, mobile ? 0.625 : 0.615, e) * VH, h: H * lerp(0.92, 1, e), rz: lerp(14, 0, io), rx: 0.12, z: 0 };
 }
 const heroSpin = (p) => lerp(-2 * Math.PI - 0.8, 0, easeInOutCubic(p));
 const orbitPose = () => (mobile ? { x: VW / 2, y: 0.4 * VH, h: 260 * uM, rz: -12, rx: 0.1, z: 0 } : { x: VW / 2, y: 0.45 * VH, h: 450 * U, rz: -12, rx: 0.1, z: 0 });
@@ -586,7 +614,53 @@ async function drawLabel(f, W) {
   ['KOMBUCHA ' + f.label, 'Thé fermenté non pasteurisé', 'Brassé en Espagne', 'À conserver au frais', '330 mL'].forEach((t, i) => spaced(x, t, 0.06 * W, 0.3 * H + i * 0.06 * H, (i ? '600 ' : '800 ') + 0.011 * W + 'px Figtree', 0.02, f.logo, 'left'));
   ['Maquette non officielle', 'Étiquette redessinée'].forEach((t, i) => spaced(x, t, 0.06 * W, 0.7 * H + i * 0.05 * H, '600 ' + 0.009 * W + 'px Figtree', 0.02, f.logo, 'left'));
   x.globalAlpha = 1;
+  // uncoated paper: fine grain, and a little shade where the label meets the glass
+  const nz = document.createElement('canvas'); nz.width = nz.height = 256;
+  const nctx = nz.getContext('2d'), id = nctx.createImageData(256, 256), nr = rng(77);
+  for (let k = 0; k < id.data.length; k += 4) { const v = nr() * 255; id.data[k] = id.data[k + 1] = id.data[k + 2] = v; id.data[k + 3] = 16; }
+  nctx.putImageData(id, 0, 0);
+  x.fillStyle = x.createPattern(nz, 'repeat'); x.fillRect(0, 0, W, H);
+  const eg = x.createLinearGradient(0, 0, 0, H);
+  eg.addColorStop(0, 'rgba(0,0,0,.12)'); eg.addColorStop(0.025, 'rgba(0,0,0,0)'); eg.addColorStop(0.975, 'rgba(0,0,0,0)'); eg.addColorStop(1, 'rgba(0,0,0,.12)');
+  x.fillStyle = eg; x.fillRect(0, 0, W, H);
   return cv;
+}
+
+// Glass and liquid get more opaque toward the silhouette (Fresnel), as real glass does.
+function fresnel(mat, base, edge, power) {
+  mat.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>',
+      '#include <opaque_fragment>\n{ float fr = pow(1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), ' + power.toFixed(2) + ');\n' +
+      '  gl_FragColor.a = clamp(gl_FragColor.a * (' + base.toFixed(3) + ' + ' + edge.toFixed(3) + ' * fr), 0.0, 1.0); }');
+  };
+  mat.customProgramCacheKey = () => 'fr' + base + '_' + edge + '_' + power;
+  return mat;
+}
+// Condensation: round droplets (colour + normal map) and a few that ran down, leaving a trail.
+function condensation(W) {
+  const H = Math.round((W * 0.735) / (2 * Math.PI * 0.1935));
+  const col = new ImageData(W, H), nor = new ImageData(W, H), c = col.data, n = nor.data;
+  for (let k = 0; k < n.length; k += 4) { n[k] = 128; n[k + 1] = 128; n[k + 2] = 255; n[k + 3] = 255; }
+  const r = rng(23), s = W / 2048;
+  const drop = (cx, cy, rx, ry, a0) => {
+    const x0 = Math.max(0, Math.floor(cx - rx)), x1 = Math.min(W - 1, Math.ceil(cx + rx)), y0 = Math.max(0, Math.floor(cy - ry)), y1 = Math.min(H - 1, Math.ceil(cy + ry));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const dx = (x - cx) / rx, dy = (y - cy) / ry, d2 = dx * dx + dy * dy;
+      if (d2 >= 1) continue;
+      const k = (y * W + x) * 4, nz = Math.sqrt(1 - d2);
+      n[k] = 128 + dx * 120; n[k + 1] = 128 - dy * 120; n[k + 2] = 128 + nz * 127;
+      c[k] = 236; c[k + 1] = 245; c[k + 2] = 250; c[k + 3] = Math.max(c[k + 3], 255 * a0 * (0.22 + 0.78 * d2 * d2));
+    }
+  };
+  for (let i = 0; i < 1700; i++) { const rr = (1.4 + 4 * r() ** 2) * s; drop(r() * W, r() * H, rr, rr * (0.9 + 0.2 * r()), 0.7); }
+  for (let i = 0; i < 170; i++) { const rr = (6 + 9 * r()) * s; drop(r() * W, r() * H, rr, rr * (1 + 0.35 * r()), 0.8); }
+  for (let i = 0; i < 24; i++) {
+    const x = r() * W, y = H * (0.3 + 0.7 * r()), rr = (8 + 6 * r()) * s, len = (60 + 170 * r()) * s;
+    for (let t = 0; t < len; t += 3 * s) drop(x + Math.sin(t * 0.05) * 2 * s, y - t, rr * 0.35, rr * 0.5, 0.3);
+    drop(x, y, rr, rr * 1.4, 0.85);
+  }
+  const mk = (img) => { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.getContext('2d').putImageData(img, 0, 0); return cv; };
+  return { col: mk(col), nor: mk(nor) };
 }
 
 async function initGL() {
@@ -607,19 +681,27 @@ async function initGL() {
   scene.add(light);
   const camera = new THREE.PerspectiveCamera(18, VW / VH, 0.1, 100);
   camera.position.set(0, 0, 10);
-  Object.assign(C, { THREE, renderer, scene, camera });
+  Object.assign(C, { THREE, renderer, scene, camera, dummy: new THREE.Object3D() });
 
-  // shared geometry: a 330 mL glass bottle, height 1 with its cap, centred on the origin
+  // shared geometry: a 330 mL glass bottle, height 1 with its cap, centred on the origin. Thick base, threaded neck.
   const V2 = (a) => a.map(([px, py]) => new THREE.Vector2(px, py));
-  const glassG = new THREE.LatheGeometry(V2([[0, -0.5], [0.15, -0.5], [0.178, -0.494], [0.189, -0.478], [0.19, -0.455], [0.19, 0.265], [0.188, 0.29], [0.18, 0.315], [0.165, 0.338], [0.148, 0.352], [0.136, 0.362], [0.132, 0.372], [0.132, 0.392]]), 96);
-  const liquidG = new THREE.LatheGeometry(V2([[0, -0.488], [0.145, -0.488], [0.17, -0.482], [0.181, -0.468], [0.182, -0.45], [0.182, 0.265], [0.18, 0.288], [0.172, 0.312], [0.157, 0.333], [0.141, 0.346], [0.128, 0.356], [0, 0.356]]), 96);
+  const glassG = new THREE.LatheGeometry(V2([[0, -0.5], [0.15, -0.5], [0.178, -0.494], [0.189, -0.478], [0.19, -0.455], [0.19, 0.265], [0.188, 0.29], [0.18, 0.315], [0.165, 0.338], [0.148, 0.352], [0.136, 0.362], [0.132, 0.372], [0.1365, 0.376], [0.132, 0.38], [0.1365, 0.384], [0.132, 0.388], [0.132, 0.392]]), 96);
+  const liquidG = new THREE.LatheGeometry(V2([[0, -0.462], [0.15, -0.462], [0.172, -0.456], [0.181, -0.445], [0.182, -0.43], [0.182, 0.265], [0.18, 0.288], [0.172, 0.312], [0.157, 0.333], [0.141, 0.346], [0.128, 0.356], [0, 0.356]]), 96);
   const labelG = new THREE.CylinderGeometry(LABEL.R, LABEL.R, LABEL.y1 - LABEL.y0, 160, 1, true, -Math.PI, 2 * Math.PI);
   labelG.translate(0, (LABEL.y0 + LABEL.y1) / 2, 0);
+  const dropG = new THREE.CylinderGeometry(0.1935, 0.1935, 0.735, 128, 1, true, -Math.PI, 2 * Math.PI);
+  dropG.translate(0, -0.1025, 0);
   const capSide = new THREE.CylinderGeometry(0.137, 0.137, 0.1, 144, 1, true);
   { const p = capSide.attributes.position; for (let k = 0; k < p.count; k++) { const a = Math.atan2(p.getZ(k), p.getX(k)), r = 0.137 + 0.0028 * (Math.round(((a + Math.PI) / (2 * Math.PI)) * 144) % 2); p.setX(k, Math.cos(a) * r); p.setZ(k, Math.sin(a) * r); } capSide.computeVertexNormals(); }
   capSide.translate(0, 0.445, 0);
   const capTop = new THREE.LatheGeometry(V2([[0.137, 0.494], [0.136, 0.498], [0.132, 0.502], [0.12, 0.504], [0, 0.504]]), 96);
   const ringG = new THREE.CylinderGeometry(0.134, 0.134, 0.016, 96, 1, true); ringG.translate(0, 0.386, 0);
+  const overG = new THREE.LatheGeometry(V2([[0.1945, 0.262], [0.193, 0.29], [0.185, 0.315], [0.17, 0.338], [0.153, 0.352], [0.142, 0.363], [0.139, 0.372], [0.139, 0.392], [0.13, 0.396]]), 96);
+  const sphereG = new THREE.SphereGeometry(1, 12, 9);
+
+  const cond = condensation(HD ? 4096 : mobile ? 1024 : 2048);
+  const dropMap = new THREE.CanvasTexture(cond.col); dropMap.colorSpace = THREE.SRGBColorSpace; dropMap.anisotropy = 8;
+  const dropNor = new THREE.CanvasTexture(cond.nor); dropNor.anisotropy = 8;
 
   const W = HD ? 4096 : mobile ? 1536 : 2048;
   for (let i = 0; i < NF; i++) {
@@ -628,22 +710,53 @@ async function initGL() {
     C.labels[i] = canvas;
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-    const labelM = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.62, metalness: 0 });
-    const liquid = new THREE.Color(f.liquid);
-    const liquidM = new THREE.MeshPhysicalMaterial({ color: liquid, emissive: liquid, emissiveIntensity: 0.32, roughness: 0.34, metalness: 0, clearcoat: 0.25, envMapIntensity: 0.7 });
-    const glassM = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.06, transparent: true, opacity: 0.22, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.6, depthWrite: false });
-    const metalM = new THREE.MeshStandardMaterial({ color: 0xe6e9ec, metalness: 1, roughness: 0.26, side: THREE.DoubleSide });
+    const liquid = new THREE.Color(f.liquid), deep = liquid.clone().multiplyScalar(0.5);
+    const M = {
+      labelM: new THREE.MeshStandardMaterial({ map: tex, roughness: 0.62, metalness: 0 }),
+      backM: new THREE.MeshPhysicalMaterial({ color: deep, emissive: deep, emissiveIntensity: 0.35, roughness: 0.4, side: THREE.BackSide, transparent: true, opacity: 0.9, depthWrite: false }),
+      bubbleM: new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, roughness: 0.05, metalness: 0, envMapIntensity: 2.4, depthWrite: false }),
+      frontM: fresnel(new THREE.MeshPhysicalMaterial({ color: liquid, emissive: liquid, emissiveIntensity: 0.3, roughness: 0.12, clearcoat: 0.4, transparent: true, opacity: 0.5, depthWrite: false }), 1, 0.9, 1.6),
+      glassM: fresnel(new THREE.MeshPhysicalMaterial({ color: 0xe6f2ec, roughness: 0.03, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 2.2, transparent: true, opacity: 1, depthWrite: false }), 0.06, 0.85, 2.2),
+      dropM: new THREE.MeshStandardMaterial({ map: dropMap, normalMap: dropNor, transparent: true, roughness: 0.04, metalness: 0, envMapIntensity: 2.6, depthWrite: false }),
+      metalM: new THREE.MeshStandardMaterial({ color: 0xe6e9ec, metalness: 1, roughness: 0.26, side: THREE.DoubleSide })
+    };
     const root = new THREE.Group(), spin = new THREE.Group(), cap = new THREE.Group();
-    cap.add(new THREE.Mesh(capSide, metalM), new THREE.Mesh(capTop, metalM));
-    const glass = new THREE.Mesh(glassG, glassM); glass.renderOrder = 2;
-    spin.add(new THREE.Mesh(liquidG, liquidM), new THREE.Mesh(labelG, labelM), glass, new THREE.Mesh(ringG, metalM), cap);
+    const mesh = (g, m, layer) => { const o = new THREE.Mesh(g, m); o.userData.layer = layer; return o; };
+    cap.add(mesh(capSide, M.metalM, 0), mesh(capTop, M.metalM, 0));
+    const NB = 40, bubbles = new THREE.InstancedMesh(sphereG, M.bubbleM, NB);
+    bubbles.frustumCulled = false; bubbles.userData.layer = 2;
+    spin.add(mesh(labelG, M.labelM, 0), mesh(liquidG, M.backM, 1), bubbles, mesh(liquidG, M.frontM, 3), mesh(glassG, M.glassM, 4), mesh(dropG, M.dropM, 5), mesh(ringG, M.metalM, 0), cap);
     root.add(spin); root.visible = false;
+    const c = { root, spin, cap, mats: M, liquid, deep, metalBase: M.metalM.color.clone(), bright: -1, order: -1, bubbles, nb: NB, phase: 0,
+      seeds: Array.from({ length: NB }, (_, k) => [hash(i * 97 + k * 4 + 1), hash(i * 97 + k * 4 + 2), hash(i * 97 + k * 4 + 3), hash(i * 97 + k * 4 + 4)]) };
+    if (i === 0) {
+      // what comes out when the bottle opens: a spray of kombucha, a foam crown, and foam running down the neck
+      const white = new THREE.Color(0xffffff);
+      const sprayM = fresnel(new THREE.MeshPhysicalMaterial({ color: liquid.clone().lerp(white, 0.2), emissive: liquid, emissiveIntensity: 0.25, roughness: 0.02, clearcoat: 1, envMapIntensity: 2, transparent: true, opacity: 1, depthWrite: false }), 0.45, 0.55, 1.4);
+      const foamM = fresnel(new THREE.MeshPhysicalMaterial({ color: liquid.clone().lerp(white, 0.72), roughness: 0.15, clearcoat: 0.6, envMapIntensity: 1.8, transparent: true, opacity: 1, depthWrite: false }), 0.6, 0.4, 1.2);
+      const overM = new THREE.MeshStandardMaterial({ color: liquid.clone().lerp(white, 0.45), roughness: 0.3, metalness: 0, transparent: true, opacity: 0.85, depthWrite: false });
+      const reach = { value: 0 };
+      overM.onBeforeCompile = (sh) => {
+        sh.uniforms.uReach = reach;
+        sh.vertexShader = 'varying vec2 vFoamUv;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvFoamUv = uv;');
+        sh.fragmentShader = 'uniform float uReach;\nvarying vec2 vFoamUv;\n' + sh.fragmentShader.replace('void main() {',
+          'void main() {\n  float fu = vFoamUv.x * 6.2831853;\n  float drip = 0.45 + 0.22 * sin(fu * 5.0) + 0.17 * sin(fu * 11.0 + 1.7) + 0.16 * sin(fu * 23.0 + 0.4);\n  if (1.0 - vFoamUv.y > uReach * drip) discard;');
+      };
+      overM.customProgramCacheKey = () => 'overflow';
+      const spray = new THREE.InstancedMesh(sphereG, sprayM, 140), foam = new THREE.InstancedMesh(sphereG, foamM, 110), over = mesh(overG, overM, 6);
+      spray.frustumCulled = foam.frustumCulled = false; spray.userData.layer = foam.userData.layer = 7;
+      spin.add(over); root.add(spray, foam);
+      Object.assign(c, { spray, foam, over, reach });
+    }
+    c.meshes = [];
+    root.traverse((o) => { if (o.isMesh) c.meshes.push(o); });
     scene.add(root);
-    C.cans[i] = { root, spin, cap, mats: { labelM, liquidM, glassM, metalM }, liquid, metalBase: metalM.color.clone(), bright: -1 };
+    C.cans[i] = c;
     C.force = true;
     await nextFrame();
   }
   for (const c of C.cans) { renderer.initTexture(c.mats.labelM.map); await nextFrame(); }
+  renderer.initTexture(dropMap); renderer.initTexture(dropNor);
   const was = C.cans.map((c) => c.root.visible);
   C.cans.forEach((c) => { c.root.visible = true; });
   try { await renderer.compileAsync(scene, camera); } catch (_) {}
@@ -651,7 +764,7 @@ async function initGL() {
   C.compiled = true; C.force = true;
 }
 
-function placeCan(c, p, spinY, bright, show, lift) {
+function placeCan(c, p, spinY, bright, show, lift, order) {
   c.root.visible = show;
   if (!show) return;
   const WPP = (2 * 10 * Math.tan((9 * Math.PI) / 180)) / VH;
@@ -661,14 +774,76 @@ function placeCan(c, p, spinY, bright, show, lift) {
   c.spin.rotation.y = spinY;
   c.cap.position.y = lift * 0.17;
   c.cap.rotation.y = -lift * 4 * Math.PI;
+  // painter's order between bottles, so the transparent layers of a nearer bottle are drawn last
+  if (c.order !== order) { c.order = order; for (const m of c.meshes) m.renderOrder = order * 10 + m.userData.layer; }
   if (c.bright !== bright) {
     c.bright = bright;
     const m = c.mats;
     m.labelM.color.setScalar(bright);
-    m.liquidM.color.copy(c.liquid).multiplyScalar(bright); m.liquidM.emissive.copy(c.liquid).multiplyScalar(bright);
+    m.frontM.color.copy(c.liquid).multiplyScalar(bright); m.frontM.emissive.copy(c.liquid).multiplyScalar(bright);
+    m.backM.color.copy(c.deep).multiplyScalar(bright); m.backM.emissive.copy(c.deep).multiplyScalar(bright);
     m.metalM.color.copy(c.metalBase).multiplyScalar(bright);
-    m.glassM.opacity = 0.22 * bright;
+    m.glassM.opacity = bright; m.dropM.opacity = bright; m.bubbleM.opacity = 0.55 * bright;
   }
+}
+
+// What comes out of the neck when the cap comes off: all of it a function of T, so scrolling back plays it in reverse.
+function updateSpray(c) {
+  if (!c.spray) return;
+  const D = C.dummy, on = !lineup && T > 0 && T < 1.4;
+  const p = seg(T, 0.2, 0.8);
+  c.spray.visible = on && p > 0 && p < 1;
+  if (c.spray.visible) {
+    const up = C.up || (C.up = new C.THREE.Vector3(0, 1, 0)), vel = C.vel || (C.vel = new C.THREE.Vector3());
+    for (let k = 0; k < 140; k++) {
+      const h1 = hash(k * 5 + 1), h2 = hash(k * 5 + 2), h3 = hash(k * 5 + 3), h4 = hash(k * 5 + 4);
+      const delay = 0.4 * h1, tau = clamp((p - delay) / (1 - delay));
+      let s = 1e-5, stretch = 1;
+      if (tau > 0 && tau < 1) {
+        const a = h2 * 6.2832, out = 0.1 + 0.55 * h3, vy = 0.5 + 0.8 * h4;
+        D.position.set(Math.cos(a) * out * tau, 0.4 + vy * tau - 0.95 * tau * tau, Math.sin(a) * out * tau);
+        vel.set(Math.cos(a) * out, vy - 1.9 * tau, Math.sin(a) * out).normalize();
+        D.quaternion.setFromUnitVectors(up, vel);
+        s = (k < 100 ? 0.004 + 0.011 * h3 * h3 : 0.0022) * (1 - tau ** 3);
+        stretch = 1 + 1.4 * (1 - tau) * h4;
+      }
+      D.scale.set(s, s * stretch, s); D.updateMatrix(); c.spray.setMatrixAt(k, D.matrix);
+    }
+    c.spray.instanceMatrix.needsUpdate = true;
+  }
+  const g = clamp(easeOutBack(seg(T, 0.2, 0.38), 1.8), 0, 1.2), rise = 0.05 * easeOutCubic(seg(T, 0.3, 0.9)), fade = 1 - seg(T, 0.85, 1.2);
+  c.foam.visible = on && g > 0 && fade > 0;
+  if (c.foam.visible) {
+    for (let k = 0; k < 110; k++) {
+      const h1 = hash(k * 7 + 11), h2 = hash(k * 7 + 12), h3 = hash(k * 7 + 13), h4 = hash(k * 7 + 14);
+      const a = (k / 110) * 6.2832 * 3 + h1 * 0.5, rr = (0.07 + 0.075 * h2) * (0.75 + 0.25 * Math.min(g, 1));
+      const s = (0.006 + 0.012 * h3 * h3) * g * fade;
+      D.position.set(Math.cos(a) * rr, 0.392 + 0.03 * h4 * (1 - h2 * 0.5) + rise * h2, Math.sin(a) * rr);
+      D.scale.setScalar(Math.max(s, 1e-5)); D.quaternion.identity(); D.updateMatrix(); c.foam.setMatrixAt(k, D.matrix);
+    }
+    c.foam.instanceMatrix.needsUpdate = true;
+  }
+  c.reach.value = 0.75 * easeOutCubic(seg(T, 0.3, 0.8)) * (1 - seg(T, 0.95, 1.25));
+  c.over.visible = on && c.reach.value > 0.002;
+}
+
+// bubbles rising through the kombucha; the opened bottle fizzes harder for a moment
+function animateBubbles(dt) {
+  const D = C.dummy, still = RM.matches;
+  C.cans.forEach((c, i) => {
+    if (!c || !c.root.visible) return;
+    const fizz = i === 0 ? seg(T, 0.2, 0.4) * (1 - seg(T, 1.2, 2)) : 0;
+    if (!still) c.phase += dt * (1 + 3 * fizz);
+    for (let k = 0; k < c.nb; k++) {
+      const [r1, r2, r3, r4] = c.seeds[k];
+      const span = 0.78, y = -0.44 + ((r1 * span + c.phase * (0.035 + 0.07 * r2)) % span);
+      const rad = 0.03 + 0.135 * Math.sqrt(r3), a = r4 * 6.2832 + Math.sin(c.phase * 1.7 + k) * 0.04;
+      D.position.set(Math.cos(a) * rad, y, Math.sin(a) * rad);
+      D.scale.setScalar(0.0035 + 0.0065 * r2 * (0.6 + (0.4 * (y + 0.44)) / span));
+      D.quaternion.identity(); D.updateMatrix(); c.bubbles.setMatrixAt(k, D.matrix);
+    }
+    c.bubbles.instanceMatrix.needsUpdate = true;
+  });
 }
 
 // the cap unscrews while the stage turns yellow, then screws back on as the bottle moves to the orbit
@@ -678,9 +853,10 @@ function layoutCans() {
   const cp = carPose(), { pos, frac } = carPos(), gliding = T > 3 && T < LAST;
   C.cans.forEach((c, i) => {
     if (!c) return;
+    if (i === 0) updateSpray(c);
     if (lineup) {
       const gap = mobile ? 0.115 : 0.1, w = VW * gap;
-      placeCan(c, { x: VW / 2 + (i - (NF - 1) / 2) * w, y: (mobile ? 0.62 : 0.64) * VH, h: Math.min(0.46 * VH, w * 2.4), rz: 0, rx: 0.06, z: 0 }, -0.18 + (i - (NF - 1) / 2) * 0.03, 1, true, 0);
+      placeCan(c, { x: VW / 2 + (i - (NF - 1) / 2) * w, y: (mobile ? 0.62 : 0.64) * VH, h: Math.min(0.46 * VH, w * 2.4), rz: 0, rx: 0.06, z: 0 }, -0.18 + (i - (NF - 1) / 2) * 0.03, 1, true, 0, 1);
       n++; return;
     }
     if (T > LAST + 0.45) {
@@ -689,14 +865,14 @@ function layoutCans() {
       const sc = storyCentre(), e = easeOutQuart(clamp(seg(T, LAST + 0.5, END) * 1.3 - 0.12 * si));
       if (e <= 0) { c.root.visible = false; return; }
       const side = si === 1 ? 0 : si === 0 ? -1 : 1;
-      const p = { x: sc.x + side * sc.dx, y: sc.y + (side ? 0.03 * VH : 0) + (1 - e) * 0.7 * VH, h: sc.h * (side ? 0.86 : 1), rz: -side * 9, rx: 0.1, z: side ? -0.6 : 0 };
-      placeCan(c, p, (1 - e) * 2 * Math.PI + side * 0.3, 1, true, 0); n++; return;
+      const p = { x: sc.x + side * sc.dx, y: sc.y + (side ? 0.03 * VH : 0) + (1 - e) * 0.7 * VH, h: sc.h * (side ? 0.86 : 1), rz: -side * 9, rx: 0.1, z: side ? -1 : 0 };
+      placeCan(c, p, (1 - e) * 2 * Math.PI + side * 0.3, 1, true, 0, side ? 1 : 2); n++; return;
     }
     if (i === 0 && T <= 1) {
       const hp = heroPose(heroP), pop = 1 + 0.05 * Math.sin(Math.PI * seg(T, 0.12, 0.42));
-      placeCan(c, { ...hp, h: hp.h * pop }, heroSpin(heroP), 1, true, capLift()); n++; return;
+      placeCan(c, { ...hp, h: hp.h * pop }, heroSpin(heroP), 1, true, capLift(), 5); n++; return;
     }
-    if (i === 0 && T <= 2) { placeCan(c, lerpPose(heroPose(heroP), orbitPose(), easeInOutCubic(seg(T, 1, 1.4))), heroSpin(heroP) * (1 - seg(T, 1, 1.4)), 1, true, Math.max(0, capLift())); n++; return; }
+    if (i === 0 && T <= 2) { placeCan(c, lerpPose(heroPose(heroP), orbitPose(), easeInOutCubic(seg(T, 1, 1.4))), heroSpin(heroP) * (1 - seg(T, 1, 1.4)), 1, true, Math.max(0, capLift()), 5); n++; return; }
     if (T <= 2) { c.root.visible = false; return; }
     const d = i - pos, ad = Math.abs(d), sg = Math.sign(d);
     let e = 1;
@@ -707,19 +883,22 @@ function layoutCans() {
     if (ad < 0.5) p.rz += Math.sin(2 * Math.PI * frac) * (1 - frac) * 5;
     const bright = Math.max(0.18, lerp(1, 0.3, clamp(ad)) - 0.04 * Math.max(ad - 1, 0));
     const spinY = (gliding ? -2 * Math.PI * (1 - easeOutQuart(frac)) : 0) + (1 - e) * 2 * Math.PI - clamp(d * 0.22, -0.5, 0.5);
-    placeCan(c, p, spinY, bright, true, 0); n++;
+    placeCan(c, p, spinY, bright, true, 0, 20 - Math.round(ad * 2)); n++;
   });
   return n;
 }
-function glTick() {
+// Layout runs when T or the viewport changes; the frame itself is drawn every frame (rising bubbles), or only on change with reduced motion.
+function glTick(dt) {
   if (!C.renderer || !C.cans.length) { vis(el.gl, false); return; }
   const key = T + '|' + (T <= 2 ? heroP.toFixed(5) : '') + '|' + VW + '|' + VH + '|' + mobile + '|' + C.cans.length + '|' + lineup;
-  if (key === C.key && !C.force) return;
-  C.key = key; C.force = false;
-  const n = layoutCans();
-  vis(el.gl, n > 0);
-  sty(el.gl, 'opacity', (T < LAST + 0.47 ? 1 - seg(T, LAST + 0.25, LAST + 0.45) : 1).toFixed(3));
-  if (n > 0) C.renderer.render(C.scene, C.camera);
+  const changed = key !== C.key || C.force;
+  if (changed) {
+    C.key = key; C.force = false;
+    C.n = layoutCans();
+    vis(el.gl, C.n > 0);
+    sty(el.gl, 'opacity', (T < LAST + 0.47 ? 1 - seg(T, LAST + 0.25, LAST + 0.45) : 1).toFixed(3));
+  }
+  if (C.n > 0 && (changed || !RM.matches)) { animateBubbles(dt); C.renderer.render(C.scene, C.camera); }
 }
 
 // ===================================================================== static layout (per viewport)
@@ -737,8 +916,8 @@ function layout() {
   sty(heroLogo, 'width', lw + 'px');
   sty(heroLogo, 'top', (mobile ? 0.15 : 0.11) * VH + 'px');
   el.clouds.forEach((c, i) => { const w = CLOUD_AT[i][2] * (mobile ? 1.8 : 1) * VW; sty(c, 'width', w + 'px'); sty(c, 'height', w * 0.4 + 'px'); });
-  sty(el.grassBack, 'height', (mobile ? 0.2 : 0.24) * VH + 'px');
-  sty(el.grassFront, 'height', (mobile ? 0.1 : 0.13) * VH + 'px');
+  sty(el.grassBack, 'height', (mobile ? 0.27 : 0.24) * VH + 'px');
+  sty(el.grassFront, 'height', (mobile ? 0.13 : 0.13) * VH + 'px');
   // orbit
   const op = orbitPose();
   ringR = op.h * (mobile ? 0.62 : 0.58);
@@ -790,7 +969,7 @@ let glowKey = '';
 // ===================================================================== per-frame render: a function of (heroP, T), plus wall-clock drift
 let nameIdx = -1;
 const SKY = 'linear-gradient(180deg, rgb(111, 177, 234) 0%, rgb(157, 205, 243) 55%, rgb(214, 237, 251) 100%)';
-function render(t) {
+function render(t, dt) {
   const bg = T <= 0.45 ? SKY : T <= 1 ? '#F7E07A' : T <= 2.35 ? mixHex('#F7E07A', '#E6F2FB', easeOutCubic(seg(T, 1, 1.15))) : T <= LAST + 0.45 ? '#101826' : '#F6F0E6';
   sty(el.bg, 'background', bg);
 
@@ -802,7 +981,13 @@ function render(t) {
 
   // hero: sky, clouds, logo, grass, fruit, bubbles
   const heroOn = T < 0.45, hp = heroPose(heroP);
-  vis(el.heroWord, heroOn); vis(el.fruitsBack, heroOn); vis(el.cloudsL, heroOn); vis(el.grassBack, heroOn);
+  vis(el.heroWord, heroOn); vis(el.fruitsBack, heroOn); vis(el.cloudsL, heroOn); vis(el.grassBack, heroOn); vis(el.shadow, heroOn && !lineup);
+  if (heroOn && !lineup) {
+    const sw = 0.62 * hp.h, sh = 0.08 * hp.h, by = hp.y + hp.h * 0.5 * Math.cos((hp.rz * Math.PI) / 180) - sh * 0.35;
+    sty(el.shadowI, 'width', sw.toFixed(1) + 'px'); sty(el.shadowI, 'height', sh.toFixed(1) + 'px');
+    sty(el.shadowI, 'transform', 'translate(' + (hp.x - sw / 2 + Math.sin((hp.rz * Math.PI) / 180) * hp.h * 0.5).toFixed(1) + 'px,' + (by - sh / 2).toFixed(1) + 'px)');
+    sty(el.shadowI, 'opacity', (0.55 + 0.45 * easeOutCubic(heroP)).toFixed(3));
+  }
   const gfo = 1 - seg(T, 0.05, 0.4);
   vis(el.grassFront, gfo > 0); sty(el.grassFront, 'opacity', gfo.toFixed(3));
   sty(el.grassFront, 'transform', 'translateY(' + (seg(T, 0, 0.4) * 0.12 * VH).toFixed(1) + 'px)');
@@ -898,7 +1083,7 @@ function render(t) {
     el.sSeq.forEach((e, i) => reveal(e, seg(T, LAST + 0.6 + 0.035 * i, LAST + 0.8 + 0.03 * i), 16, 0));
   }
 
-  glTick();
+  glTick(dt);
 }
 
 // ===================================================================== loop
@@ -909,7 +1094,7 @@ function frame(now) {
   if (T === 0) { heroP += (heroTarget - heroP) * (1 - Math.exp(-7 * dt)); if (Math.abs(heroTarget - heroP) < 1e-5) heroP = heroTarget; }
   advanceT(dt);
   pumpQueue(now);
-  render(now / 1000);
+  render(now / 1000, dt);
   requestAnimationFrame(frame);
 }
 addEventListener('resize', layout);

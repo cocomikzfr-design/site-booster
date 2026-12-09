@@ -38,6 +38,7 @@ Les vidéos, l'image et le logo sont chargés depuis le CDN CloudFront indiqué 
 
 - Maquette non officielle, non affiliée à la marque : la mention figure dans le menu, au dos des étiquettes et en bas de la page « histoire », et la page est en `noindex`.
 - Les étiquettes, le logo « CIAO » et les fruits sont redessinés en vectoriel d'après des photos du produit : ils restent nets à toutes les tailles. Ce sont des interprétations, pas les fichiers originaux de la marque.
+- Rendu réaliste : verre transparent plus opaque sur les bords, liquide translucide avec bulles qui montent, condensation sur la bouteille, goulot fileté, fond épais. À l'ouverture, un jet de kombucha, une couronne de mousse et un peu de mousse qui coule le long du goulot, le tout lié au défilement (ça se rejoue à l'envers quand on remonte).
 - Faits repris des étiquettes et de sources publiques : huit parfums (dont Mangue passion et Pastèque), bouteille en verre de 330 mL, brassé en Espagne, non pasteurisé, à garder au frais. Les descriptions de parfums sont des textes d'ambiance.
 - `ciao.html?hd` : étiquettes en 4096 px et densité d'écran jusqu'à 4. Dans la console, `CIAO.lineup()` aligne les huit bouteilles pour une image fixe ; une capture en 1920 × 1080 avec un facteur d'échelle de 4 donne du 8K.
 - Les boutons (panier, points de vente, menu) affichent seulement un message « maquette ». `CIAO.state()` et `CIAO.jump(n)` dans la console, comme pour KALAPA.
