@@ -7,7 +7,8 @@ Deux pages statiques autonomes (HTML, CSS et JS dans un seul fichier, sans build
 | `index.html` | **Planet Jumping** : expérience spatiale immersive. Préchargement vidéo vers Mars, portail en canvas avec faux 3D qui suit la souris, voyages Mars → Terre → Vénus. Le bouton « Menu » mène à BoosterVerse. |
 | `booster.html` | **BoosterVerse** : prototype jouable du jeu de cartes à collectionner (100 000 créatures générées en SVG, ouverture de boosters, raretés, collection, booster gratuit toutes les heures). Il reprend la même base visuelle que Planet Jumping. |
 | `kalapa.html` | **KALAPA Coconut Kaya** : page de vente plein écran pilotée par le défilement, pour une marque artisanale de confiture de coco (kaya). Quatre états : vidéo héros scrubbée (noix de coco qui s'ouvre, kaya versé dans le pot), pot 3D dont le couvercle tombe avec annotations manuscrites, carrousel 3D des six parfums, puis vidéo « story » avec texte éditorial. Transitions en dissolution de pixels. |
-| `ciao.html` | **Ciao Kombucha (concept non officiel)** : même moteur de défilement que KALAPA, appliqué à un kombucha en canette. Héros avec canette 3D qui tourne au défilement, ouverture de la canette (« pschitt »), orbite avec annotations, carrousel des six parfums, puis page « histoire ». Canettes, étiquettes et fruits sont dessinés dans la page (three.js + SVG), aucune image de la marque n'est utilisée. |
+| `ciao.html` | **Ciao Kombucha (concept non officiel)** : même moteur de défilement que KALAPA, appliqué aux bouteilles en verre de 330 mL. Héros « ciel, logo et herbe » avec la bouteille Citron qui tourne au défilement, bouchon qui se dévisse (« pschitt »), orbite avec annotations, carrousel des huit parfums, puis page « histoire ». Logo, étiquettes et fruits redessinés en vectoriel d'après des photos du produit, bouteilles en three.js. |
+| `images/ciao-gamme-8k.jpg` | Rendu 7680 × 4320 de la gamme complète, généré depuis `ciao.html?hd`. |
 | `docs/BOOSTERVERSE.md` | Description complète du projet BoosterVerse : concept, raretés, boucle de jeu, feuille de route, modèle économique, risques. |
 
 ## Lancer en local
@@ -35,7 +36,8 @@ Les vidéos, l'image et le logo sont chargés depuis le CDN CloudFront indiqué 
 
 ## Notes Ciao Kombucha
 
-- Maquette non officielle, non affiliée à la marque : la mention figure dans le menu, sur la canette et en bas de la page « histoire », et la page est en `noindex`.
-- Faits repris de sources publiques (presse, Open Food Facts) : six parfums, canette de 33 cl, brassé en Espagne, non pasteurisé, à garder au frais. Les descriptions de parfums sont des textes d'ambiance, sans allégation santé.
-- Les boutons (panier, points de vente, menu) affichent seulement un message « maquette ».
-- `CIAO.state()` et `CIAO.jump(n)` dans la console, comme pour KALAPA.
+- Maquette non officielle, non affiliée à la marque : la mention figure dans le menu, au dos des étiquettes et en bas de la page « histoire », et la page est en `noindex`.
+- Les étiquettes, le logo « CIAO » et les fruits sont redessinés en vectoriel d'après des photos du produit : ils restent nets à toutes les tailles. Ce sont des interprétations, pas les fichiers originaux de la marque.
+- Faits repris des étiquettes et de sources publiques : huit parfums (dont Mangue passion et Pastèque), bouteille en verre de 330 mL, brassé en Espagne, non pasteurisé, à garder au frais. Les descriptions de parfums sont des textes d'ambiance.
+- `ciao.html?hd` : étiquettes en 4096 px et densité d'écran jusqu'à 4. Dans la console, `CIAO.lineup()` aligne les huit bouteilles pour une image fixe ; une capture en 1920 × 1080 avec un facteur d'échelle de 4 donne du 8K.
+- Les boutons (panier, points de vente, menu) affichent seulement un message « maquette ». `CIAO.state()` et `CIAO.jump(n)` dans la console, comme pour KALAPA.
